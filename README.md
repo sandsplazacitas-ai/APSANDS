@@ -1,43 +1,104 @@
-# Sands Plaza Spa · Sistema de gestión
+# Sands Plaza Spa · Guía de instalación
 
-React + Vite + Supabase, listo para Netlify. Funciona en computadora (menú lateral completo) y en celular/tablet (menú lateral compacto, botones grandes). Se puede "instalar" en el teléfono desde el navegador (Agregar a pantalla de inicio).
+Pasos en orden. No necesitas programar.
 
-## Qué incluye
-Caja (servicios, paquetes, productos, descuentos, cupones, factura, calificación con caritas), agenda por horarios, clientes y sesiones, camillas, inventario con alertas de vencimiento y compras, cierre de caja, reportes, metas diaria/mensual, usuarios y roles, exportación a Excel (9 hojas), recordatorios y confirmaciones por WhatsApp.
+## PASO 1 · Crear el proyecto en Supabase
+1. Entra a https://supabase.com e inicia sesión.
+2. Presiona **New project**, ponle un nombre (por ejemplo "sands-plaza"), crea una contraseña de base de datos (guárdala) y elige la región más cercana. Espera unos minutos a que termine.
 
-## 1. Crear la base de datos en Supabase
-1. Crea un proyecto en https://supabase.com.
-2. Entra a **SQL Editor → New query**, pega todo `supabase/schema.sql` y presiona **Run**.
-3. Ve a **Authentication → Users → Add user** y crea un usuario por persona (correo y contraseña). Desactiva "Allow new users to sign up" en Authentication → Providers → Email para que nadie más se registre.
-4. Haz administrador al primer usuario (SQL Editor):
-   `update profiles set role = 'Administrador' where nombre = 'correo-del-dueño@ejemplo.com';`
-   Roles disponibles: `Administrador`, `Vendedor`, `Operario` (los demás usuarios quedan como Operario hasta que los cambies igual).
-5. En **Project Settings → API** copia la **Project URL** y la **anon public key**.
+## PASO 2 · Crear todas las tablas con un solo pegado
+1. En el menú izquierdo de Supabase abre **SQL Editor**.
+2. Presiona **New query**.
+3. Abre el archivo `supabase/1_schema.sql`, copia TODO su contenido, pégalo y presiona **Run**.
+4. Debe decir "Success". Con esto queda creado todo, incluida la carpeta de fotos. No tienes que crear nada más.
 
-## 2. Probar en tu computadora
-```bash
-cp .env.example .env      # pega ahí la URL y la anon key
-npm install
-npm run dev
+## PASO 3 · Crear tu usuario
+1. Menú izquierdo: **Authentication** → **Users** → **Add user** → **Create new user**.
+2. Escribe tu correo y una contraseña. Marca **Auto Confirm User** si aparece.
+3. Presiona **Create user**.
+
+## PASO 4 · Convertirte en administrador
+1. Abre `supabase/2_hacer_administrador.sql`.
+2. Cambia `PON-AQUI-TU-CORREO@ejemplo.com` por el correo que acabas de crear (deja las comillas).
+3. Cópialo en **SQL Editor → New query** y presiona **Run**.
+
+## PASO 5 · Revisar el registro de usuarios (NO desactivar)
+En **Authentication → Sign In / Providers → Email** deja ACTIVADO **Allow new users to sign up** (el botón "Crear usuario" del software lo necesita) y desactiva **Confirm email**. Es seguro: toda cuenta nueva queda inactiva y no ve ningún dato hasta que un administrador la activa.
+
+## PASO 6 · Copiar las dos llaves de conexión
+En **Project Settings (engranaje) → API** copia:
+- **Project URL**
+- **anon public** (también llamada Publishable key)
+
+## PASO 7 · Poner las llaves
+**En tu computadora (solo para probar):** copia `.env.example` como `.env` y pega las dos llaves:
 ```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+Luego `npm install` y `npm run dev`.
 
-## 3. Publicar en Netlify
-**Opción A (recomendada):** sube esta carpeta a GitHub → Netlify → *Add new site → Import from Git*. Netlify lee `netlify.toml` (build `npm run build`, carpeta `dist`).
-**Opción B:** `npm run build` y arrastra la carpeta `dist` a https://app.netlify.com/drop.
+**En Netlify:** ver Paso 8. No se escribe ninguna llave dentro del código.
 
-En Netlify, **Site settings → Environment variables**, agrega:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
-y vuelve a desplegar. La anon key es pública por diseño; la seguridad la dan las reglas RLS del `schema.sql` y el inicio de sesión.
+## PASO 8 · Publicar en Netlify
+1. Sube esta carpeta a un repositorio de GitHub y en Netlify elige **Add new site → Import an existing project**. Netlify lee `netlify.toml` solo.
+2. Antes de desplegar, en **Site configuration → Environment variables** agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con tus valores.
+3. Presiona **Deploy**. Si agregas las variables después, ve a **Deploys → Trigger deploy** para que las tome.
 
-## Cómo se guardan los datos
-Todo el estado (clientes, ventas, citas, inventario, cupones, metas) se guarda en la tabla `app_state` (fila `main`) y se sincroniza en tiempo real entre equipos. Para analizarlos hay vistas tipo tabla: `v_ventas`, `v_clientes`, `v_citas` (Table Editor o conectadas a Excel, Power BI o Looker Studio). El botón **Exportar a Excel** descarga el archivo con las hojas Ventas, Atenciones, Clientes, Sesiones, Inventario, Agenda, Compras, Obsequios, Facturas y Cierre de caja.
+## Crear más usuarios
+Entra al software como administrador → **Usuarios** → **Crear usuario** (nombre, correo, contraseña y rol). También puedes activar, desactivar o cambiar el rol desde ahí.
 
-## Límites conocidos
-- Si dos personas guardan al mismo tiempo, gana la última escritura. El siguiente paso recomendado es separar clientes, ventas, citas e inventario en tablas propias para guardar cambios por registro.
-- Los roles limitan el menú y las pantallas, pero las reglas de la base de datos permiten escribir a cualquier usuario con sesión. Para blindarlo por rol hace falta la separación en tablas.
-- Las fotos que se suben a servicios y productos no se guardan (solo viven en la sesión). Usa Supabase Storage para persistirlas.
-- La factura es una solicitud registrada (hoja "Facturas"); no emite factura legal ni se conecta al SIN.
-- WhatsApp abre el mensaje listo; la persona toca "Enviar". El envío automático requiere WhatsApp Business API.
-- El motor de la interfaz (`src/legacy/app.js`) es el prototipo migrado tal cual y React lo aloja; migrarlo a componentes React es un paso posterior.
-- Este paquete no se pudo compilar en el entorno donde se creó (sin internet). Si `npm run build` muestra algún error, envíamelo.
+## Fotos
+No debes crear nada: el Paso 2 crea la carpeta de fotos llamada `fotos` (pública). Si prefieres verla: **Storage → fotos**.
+
+## Cosas que conviene saber
+- Todos los datos viven en una sola fila; si dos personas guardan al mismo tiempo, gana la última.
+- Los roles limitan lo que se ve, no lo que se puede escribir en la base de datos.
+- Las fotos son públicas por enlace (quien tenga el enlace exacto la ve).
+- Crear usuarios desde el software usa el registro de Supabase: si en tu proyecto exige confirmar el correo, desactiva **Confirm email** en Authentication → Sign In / Providers → Email.
+- Este paquete no se pudo compilar aquí (sin internet). Si `npm run build` da error, envíalo.
+
+---
+## Actualización (nov 2026)
+1. **Vuelve a pegar `supabase/1_schema.sql`** en el SQL Editor y pulsa Run (se puede repetir sin problema). Crea el bucket privado `historias` (fotos de historia estética). No crees nada a mano.
+2. Sube estos archivos a GitHub (reemplaza todo; borra el viejo `supabase/schema.sql`). Netlify se actualiza solo.
+3. **QR de pago:** está en `public/qr-pago.png` (Banco Económico, vence 28/Nov/2028). Para cambiarlo, reemplaza ese archivo con el nuevo QR (mismo nombre).
+4. **Confirmación del pago QR:** el cajero ve el QR con el monto, el cliente paga, el cajero revisa en su app del banco, marca "Ya vi el pago" y (opcional) anota la referencia. Recién entonces se habilita "Confirmar".
+5. **Campanita:** todos los avisos (cumpleaños, citas a 1 día y 6 horas) salen ahí con texto editable y un botón que abre WhatsApp para que ustedes envíen el mensaje.
+
+## Venta de paquetes en un solo flujo
+Cobro (un pago o dos, sin descuentos) → Agenda de sesiones → Finalizar cobro (cobrar el saldo o dejarlo pendiente). Si se vende o cobra algo después de cerrar la caja, el cierre se reabre solo y hay que contar y cerrar de nuevo.
+
+## Agenda, camillas y cobro (nov 2026)
+- Agenda con calendario mensual (número de citas por día) y fecha con selector; las horas ocupadas de la camilla elegida no se pueden escoger.
+- Camillas conectadas con la agenda: Agendada → En sesión → Por cobrar → Cobrada. "Cobrar ahora" abre la caja con cliente y servicio listos.
+- En el cobro se eligen: quién vendió, quién atendió cada servicio y quién cobra (queda en el Excel).
+- Lupa de búsqueda en servicios/productos, clientes, inventario, compras y al agendar.
+
+## Rendimiento (antes "Reportes")
+Vista mensual y anual: ingresos vs meta, comparación con el periodo anterior, servicios más vendidos, servicios sin ventas para promover, gráfico de 12 meses con la meta de cada mes. En "Metas y planilla 2026" se escribe lo ingresado por mes en 2026 y el % de crecimiento (30 por defecto); desde 2027 la meta de cada mes es la planilla + ese %.
+
+## Compras y gastos
+Botón "Compras" en el menú: registra gastos del día y compras de inventario (suman al stock). Los gastos pagados en efectivo de caja se restan del efectivo esperado en el Cierre de caja; todos restan del balance en Rendimiento. Solo administración puede quitar un gasto.
+
+## Planilla 2026, gastos de caja y compras de la propietaria
+- **Volver a pegar `supabase/1_schema.sql`** en Supabase (SQL Editor → Run): crea la tabla `owner_data`, que solo el administrador puede leer. Ahí se guardan las compras.
+- "Gastos de caja": los registra y ve todo el personal. "Compras": solo administración, y además pide una clave propia (se crea la primera vez; se vuelve a pedir tras 10 minutos).
+- Los ingresos y gastos de caja de enero a octubre de 2026 vienen cargados desde la planilla (en Rendimiento). La meta 2027 se calcula con ese total + 30% (editable).
+- "Borrar datos de ejemplo" está en Usuarios.
+
+## Importar clientes
+En Historia estética (administración): "Importar clientes (Excel)". Columnas: Nombre, Apellido, Teléfono, Carnet, Cumpleaños, Primera visita, Última visita, Último servicio. No duplica a quien ya existe (mismo teléfono o mismo nombre). El archivo de clientes no va dentro del proyecto para no exponer datos personales.
+
+## Una venta, un vendedor
+Cada venta tiene un solo vendedor (o "SPA (retención)") que no cambia hasta terminar de pagar. El segundo pago se registra en la misma venta desde "Saldos por cobrar" (Caja) y entra al cierre del día en que se cobra. En paquetes, cada sesión guarda quién la atendió (Camillas → "Atiende…").
+
+## Reservas y cierre separado
+- Al agendar: anticipo mínimo Bs 500 = reserva (vale 30 días, la administradora puede cambiar el plazo). Con menos no hay reserva: se cobra solo como consulta (Bs 100).
+- Al cobrar la cita, el anticipo se descuenta del total y queda registrado el día en que se pagó.
+- El cierre de caja separa: cobrado de las ventas de hoy, cobros de saldos de otros días y anticipos de reservas.
+- Una venta cuenta como ingreso en el mes de su fecha; el cobro del saldo después no es una venta nueva.
+
+## Recuperar contraseña
+En el ingreso hay "¿Olvidaste tu contraseña?": envía un enlace al correo para crear una contraseña nueva.
+En Supabase: Authentication → URL Configuration → Site URL = https://apsands.netlify.app y agrega la misma dirección en Redirect URLs.

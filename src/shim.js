@@ -1,9 +1,61 @@
-// Conecta el motor de la interfaz con Supabase (base de datos en línea) y la descarga de Excel.
+// Conecta el motor de la interfaz con Supabase: datos en línea, Excel, fotos y usuarios.
 import * as XLSX from "xlsx";
-import { supabase } from "./supabase";
+import { createClient } from "@supabase/supabase-js";
+import { supabase, url, key } from "./supabase";
 
-export function installShim() {
+export function installShim(user) {
   window.XLSX = XLSX;
+  window.SPS_UID = user?.id;
+  window.SPS = {
+    async ownerLoad() {
+      const { data, error } = await supabase.from("owner_data").select("data").eq("id", "main").maybeSingle();
+      if (error) throw error;
+      return data?.data || {};
+    },
+    async ownerSave(obj) {
+      const { error } = await supabase.from("owner_data").upsert({ id: "main", data: obj, updated_at: new Date().toISOString() });
+      if (error) throw error;
+    },
+    async listUsers() {
+      const { data, error } = await supabase.from("profiles").select("id,nombre,correo,role,activo").order("nombre");
+      if (error) throw error;
+      return data;
+    },
+    async createUser({ email, password, nombre, role }) {
+      // Cliente aparte para no cerrar la sesión del administrador
+      const tmp = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const { data, error } = await tmp.auth.signUp({ email, password, options: { data: { nombre } } });
+      if (error) throw error;
+      const id = data.user?.id;
+      if (!id) throw new Error("No se pudo crear el usuario");
+      const { error: e2 } = await supabase.from("profiles").update({ role, nombre, activo: true }).eq("id", id);
+      if (e2) throw e2;
+    },
+    async updateUser(id, fields) {
+      const { error } = await supabase.from("profiles").update(fields).eq("id", id);
+      if (error) throw error;
+    },
+    async uploadPhoto(file, k) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `${String(k).replace(/[^a-zA-Z0-9_-]+/g, "-")}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("fotos").upload(path, file, { upsert: true });
+      if (error) throw error;
+      return supabase.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+    },
+    // Fotos de clientes: carpeta PRIVADA "historias" (solo cuentas activas, con enlace temporal)
+    async uploadPrivate(file, k) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `${String(k).replace(/[^a-zA-Z0-9_-]+/g, "-")}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("historias").upload(path, file, { upsert: true });
+      if (error) throw error;
+      return path;
+    },
+    async signedUrl(path) {
+      const { data, error } = await supabase.storage.from("historias").createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+  };
   if (window.claude) return;
   window.claude = {
     async use(name) {
@@ -11,11 +63,11 @@ export function installShim() {
         return {
           async save({ filename, data }) {
             const blob = data instanceof Blob ? data : new Blob([data]);
-            const url = URL.createObjectURL(blob);
+            const href = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = url; a.download = filename;
+            a.href = href; a.download = filename;
             document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            setTimeout(() => URL.revokeObjectURL(href), 2000);
           },
         };
       }

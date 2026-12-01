@@ -1,9 +1,69 @@
 import { useEffect, useState } from "react";
-import { supabase } from "./supabase";
+import { supabase, envOk } from "./supabase";
 import { installShim } from "./shim";
 import SHELL from "./shell.html.js";
 
+function Aviso({ titulo, texto, salir }) {
+  return (
+    <div className="login"><div className="pn">
+      <h1>SANDS PLAZA SPA</h1><p><b>{titulo}</b></p><p>{texto}</p>
+      {salir && <button className="btn" style={{ width: "100%" }} onClick={async () => { await supabase.auth.signOut(); location.reload(); }}>Cerrar sesión</button>}
+    </div></div>
+  );
+}
+
+function Recuperar({ volver }) {
+  const [email, setEmail] = useState("");
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function enviar(e) {
+    e.preventDefault(); setBusy(true); setError(""); setMsg("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin });
+    if (error) setError("No se pudo enviar el correo. Espera unos minutos e inténtalo de nuevo.");
+    else setMsg("Listo. Revisa tu correo (también en spam) y toca el enlace para crear una contraseña nueva.");
+    setBusy(false);
+  }
+  return (
+    <div className="login"><form className="pn" onSubmit={enviar}>
+      <h1>SANDS PLAZA SPA</h1><p>Recuperar mi contraseña</p>
+      <div className="fld"><label>Tu correo</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
+      {error && <div className="err">{error}</div>}
+      {msg && <div className="help" style={{ marginBottom: 10 }}>{msg}</div>}
+      <button className="btn p" style={{ width: "100%" }} disabled={busy}>{busy ? "Enviando…" : "Enviarme el enlace"}</button>
+      <button type="button" className="btn" style={{ width: "100%", marginTop: 8 }} onClick={volver}>Volver</button>
+    </form></div>
+  );
+}
+
+function NuevaClave({ listo }) {
+  const [p1, setP1] = useState("");
+  const [p2, setP2] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function guardar(e) {
+    e.preventDefault(); setError("");
+    if (p1.length < 6) return setError("Usa al menos 6 caracteres.");
+    if (p1 !== p2) return setError("Las dos contraseñas no son iguales.");
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    setBusy(false);
+    if (error) return setError("No se pudo guardar. Pide un enlace nuevo e inténtalo otra vez.");
+    listo();
+  }
+  return (
+    <div className="login"><form className="pn" onSubmit={guardar}>
+      <h1>SANDS PLAZA SPA</h1><p>Crea tu contraseña nueva</p>
+      <div className="fld"><label>Contraseña nueva</label><input type="password" value={p1} onChange={(e) => setP1(e.target.value)} required /></div>
+      <div className="fld"><label>Repítela</label><input type="password" value={p2} onChange={(e) => setP2(e.target.value)} required /></div>
+      {error && <div className="err">{error}</div>}
+      <button className="btn p" style={{ width: "100%" }} disabled={busy}>{busy ? "Guardando…" : "Guardar y entrar"}</button>
+    </form></div>
+  );
+}
+
 function Login() {
+  const [olvide, setOlvide] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -11,8 +71,10 @@ function Login() {
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError("");
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setError("Correo o contraseña incorrectos."); setBusy(false);
+    if (error) setError("Correo o contraseña incorrectos.");
+    setBusy(false);
   }
+  if (olvide) return <Recuperar volver={() => setOlvide(false)} />;
   return (
     <div className="login"><form className="pn" onSubmit={submit}>
       <h1>SANDS PLAZA SPA</h1><p>Ingresa con tu cuenta</p>
@@ -20,13 +82,14 @@ function Login() {
       <div className="fld"><label>Contraseña</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}
       <button className="btn p" style={{ width: "100%" }} disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
+      <button type="button" className="btn" style={{ width: "100%", marginTop: 8, border: 0, background: "transparent", textDecoration: "underline" }} onClick={() => setOlvide(true)}>¿Olvidaste tu contraseña?</button>
     </form></div>
   );
 }
 
-function Shell() {
+function Shell({ user }) {
   useEffect(() => {
-    installShim();
+    installShim(user);
     import("./legacy/app.js");
     document.getElementById("lo")?.addEventListener("click", async () => {
       await supabase.auth.signOut(); location.reload();
@@ -37,19 +100,24 @@ function Shell() {
 
 export default function App() {
   const [session, setSession] = useState(undefined);
-  const [role, setRole] = useState(null);
+  const [perfil, setPerfil] = useState(undefined);
+  const [recovery, setRecovery] = useState(false);
   useEffect(() => {
+    if (!envOk) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => { if (ev === "PASSWORD_RECOVERY") setRecovery(true); setSession(s); });
     return () => sub.subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    if (!session) { setRole(null); return; }
-    supabase.from("profiles").select("role").eq("id", session.user.id).maybeSingle()
-      .then(({ data }) => { window.SPS_ROLE = data?.role || "Operario"; setRole(window.SPS_ROLE); });
+    if (!session) { setPerfil(undefined); return; }
+    supabase.from("profiles").select("role,activo").eq("id", session.user.id).maybeSingle()
+      .then(({ data }) => { if (data?.activo) window.SPS_ROLE = data.role; setPerfil(data || null); });
   }, [session]);
+  if (!envOk) return <Aviso titulo="Falta la conexión" texto="Agrega VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en el archivo .env (o en Netlify) y vuelve a publicar." />;
   if (session === undefined) return null;
+  if (recovery) return <NuevaClave listo={() => { history.replaceState(null, "", location.pathname); location.reload(); }} />;
   if (!session) return <Login />;
-  if (!role) return null;
-  return <Shell />;
+  if (perfil === undefined) return null;
+  if (!perfil?.activo) return <Aviso titulo="Cuenta sin activar" texto="Pide al administrador que active tu cuenta." salir />;
+  return <Shell user={session.user} />;
 }
