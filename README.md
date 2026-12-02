@@ -102,3 +102,13 @@ Cada venta tiene un solo vendedor (o "SPA (retención)") que no cambia hasta ter
 ## Recuperar contraseña
 En el ingreso hay "¿Olvidaste tu contraseña?": envía un enlace al correo para crear una contraseña nueva.
 En Supabase: Authentication → URL Configuration → Site URL = https://apsands.netlify.app y agrega la misma dirección en Redirect URLs.
+
+## Personal de ventas y atención
+En Usuarios y roles (solo administradora): panel "Personal de ventas y atención" para quitar a las personas de ejemplo y agregar las reales (vendedores y operarios con cargo). "SPA (retención)" es fija. Las ventas ya registradas conservan el nombre.
+
+## Servicios y precios
+En Usuarios y roles → "Servicios y precios" (administradora): cambiar precio, quitar/restaurar y agregar servicios nuevos (nombre, precio, grupo, sesiones si es paquete). Lo vendido antes no cambia.
+
+## Caja en blanco / Solo venta
+- Si el cliente seleccionado ya no existe (por ejemplo tras borrar los datos de ejemplo y recargar), Caja elige uno automáticamente en vez de quedar en blanco.
+- Botón "Solo venta (sin cliente)" en el ticket: vende sin registrar clienta (usa "Cliente de mostrador").
