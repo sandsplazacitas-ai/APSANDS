@@ -112,3 +112,9 @@ En Usuarios y roles → "Servicios y precios" (administradora): cambiar precio, 
 ## Caja en blanco / Solo venta
 - Si el cliente seleccionado ya no existe (por ejemplo tras borrar los datos de ejemplo y recargar), Caja elige uno automáticamente en vez de quedar en blanco.
 - Botón "Solo venta (sin cliente)" en el ticket: vende sin registrar clienta (usa "Cliente de mostrador").
+
+## Personal unificado
+Una sola lista de personal (Usuarios y roles → Personal): cada persona puede ser a la vez quien vende, quien atiende y quien cobra. "SPA (retención)" queda fija como vendedor.
+
+## Datos de ejemplo
+Se quitó el botón "Borrar datos de ejemplo". Al importar clientes por primera vez, el sistema borra solo los datos de demostración y deja los clientes importados.

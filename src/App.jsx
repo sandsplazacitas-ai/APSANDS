@@ -105,14 +105,14 @@ export default function App() {
   useEffect(() => {
     if (!envOk) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => { if (ev === "PASSWORD_RECOVERY") setRecovery(true); setSession(s); });
+    const { data: sub } = supabase.auth.onAuthStateChange((ev, s) => { if (ev === "PASSWORD_RECOVERY") setRecovery(true); setSession((prev) => (prev && s && prev.user.id === s.user.id ? prev : s)); });
     return () => sub.subscription.unsubscribe();
   }, []);
   useEffect(() => {
     if (!session) { setPerfil(undefined); return; }
     supabase.from("profiles").select("role,activo").eq("id", session.user.id).maybeSingle()
       .then(({ data }) => { if (data?.activo) window.SPS_ROLE = data.role; setPerfil(data || null); });
-  }, [session]);
+  }, [session?.user?.id]);
   if (!envOk) return <Aviso titulo="Falta la conexión" texto="Agrega VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en el archivo .env (o en Netlify) y vuelve a publicar." />;
   if (session === undefined) return null;
   if (recovery) return <NuevaClave listo={() => { history.replaceState(null, "", location.pathname); location.reload(); }} />;
