@@ -367,3 +367,16 @@ table[style*="min-width:760px"]{table-layout:fixed}
 [data-theme="dark"] .brand .bf,[data-theme="dark"] .brand .bm,[data-theme="dark"] .lglogo{background:none!important;padding:0!important;border-radius:0!important}
 [data-theme="dark"] .brand .bf,[data-theme="dark"] .lglogo{content:url(/logo-blanco.png)}
 [data-theme="dark"] .brand .bm{content:url(/logo-mark-blanco.png)}
+
+/* ===== Caja: el ticket y el botón Cobrar siempre al alcance ===== */
+@media(min-width:1001px){.tk{max-height:calc(100vh - 24px);overflow-y:auto}}
+@media(max-width:1000px){
+#catl{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+.cartbar{display:flex;position:fixed;left:12px;right:12px;bottom:16px;z-index:30;min-height:58px;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:14px;color:#fff;font-weight:600;background:linear-gradient(135deg,var(--aq),var(--pr) 45%,var(--prd));box-shadow:0 10px 26px rgba(0,100,95,.4)}
+.cartbar .cb1{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;min-height:58px;cursor:pointer;text-align:left}
+.cartbar .cb2{min-height:44px;padding:0 20px;border-radius:10px;border:0;background:#fff;color:var(--prd);font-weight:800;font-size:16px;cursor:pointer}
+main{padding-bottom:90px}
+}
+@media(max-width:720px){.cartbar{bottom:76px}}
+[data-theme="dark"] .cartbar .cb2{background:#17120A;color:#E5C27A}
+@media(max-width:1000px){.top b{font-size:16px!important;white-space:nowrap}#sy{white-space:nowrap;font-size:11px}.top select{width:150px!important}.top>div{width:150px!important}}

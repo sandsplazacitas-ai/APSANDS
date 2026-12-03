@@ -110,8 +110,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (!session) { setPerfil(undefined); return; }
-    supabase.from("profiles").select("role,activo").eq("id", session.user.id).maybeSingle()
-      .then(({ data }) => { if (data?.activo) window.SPS_ROLE = data.role; setPerfil(data || null); });
+    supabase.from("profiles").select("role,activo,nombre").eq("id", session.user.id).maybeSingle()
+      .then(({ data }) => { if (data?.activo) { window.SPS_ROLE = data.role; window.SPS_NAME = data.nombre || session.user.email; } setPerfil(data || null); });
   }, [session?.user?.id]);
   if (!envOk) return <Aviso titulo="Falta la conexión" texto="Agrega VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en el archivo .env (o en Netlify) y vuelve a publicar." />;
   if (session === undefined) return null;

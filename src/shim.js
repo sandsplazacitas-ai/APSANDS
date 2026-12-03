@@ -6,6 +6,7 @@ import { supabase, url, key } from "./supabase";
 export function installShim(user) {
   window.XLSX = XLSX;
   window.SPS_UID = user?.id;
+  window.SPS_NAME = window.SPS_NAME || user?.user_metadata?.nombre || user?.email;
   window.SPS = {
     async ownerLoad() {
       const { data, error } = await supabase.from("owner_data").select("data").eq("id", "main").maybeSingle();
@@ -33,6 +34,22 @@ export function installShim(user) {
     },
     async updateUser(id, fields) {
       const { error } = await supabase.from("profiles").update(fields).eq("id", id);
+      if (error) throw error;
+    },
+    // Archivo permanente: solo se puede agregar; la base no permite modificar ni borrar
+    async archive(rec) {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await supabase.from("archivo_cierres").insert({ tipo: rec.tipo, periodo: rec.periodo, data: rec.data, por: rec.por, user_id: user?.id });
+      if (error) throw error;
+    },
+    async archiveList() {
+      const { data, error } = await supabase.from("archivo_cierres").select("tipo,periodo,data,por,creado").order("creado", { ascending: true }).limit(5000);
+      if (error) throw error;
+      return data;
+    },
+    async backup(periodo, json) {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await supabase.from("respaldos").insert({ periodo, data: { json }, user_id: user?.id });
       if (error) throw error;
     },
     async uploadPhoto(file, k) {

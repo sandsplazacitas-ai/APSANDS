@@ -160,3 +160,10 @@ En Compras → Registrar compra → "+ Es nuevo": se crea el producto (marca, pr
 
 ## Modo oscuro y estados vacíos
 Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage "sps-theme"). Estados vacíos con ícono, explicación y botón de acción (`emp()` en app.js); aviso de inventario en cero con botón "Registrar compra mayor".
+
+
+## Archivo de cierres, anular cobros y nombre de usuario
+- **Historial de cierres** (solo propietaria): guarda cada cierre de día y de mes en la tabla `archivo_cierres` (solo se puede agregar, nadie puede modificar ni borrar desde el sistema) y una copia completa de los datos en `respaldos` (la lee solo la propietaria).
+- **Anular cobro** (Cierre de caja, solo propietaria, con clave y motivo): devuelve stock, insumos y cupón, reabre la caja si era de hoy y deja registro en "Anuladas".
+- La barra superior muestra el nombre de quien inició sesión y su rol.
+- **Importante:** volver a ejecutar `supabase/1_schema.sql` en Supabase (crea las dos tablas nuevas).

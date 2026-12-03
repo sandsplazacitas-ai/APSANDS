@@ -129,3 +129,39 @@ create or replace view public.v_citas with (security_invoker = true) as
 select x->>'d' as fecha, x->>'h' as hora, x->>'s' as servicio, x->>'st' as estado, x->>'pk' as sesion_paquete
 from public.app_state a, jsonb_array_elements((a.data->>'json')::jsonb->'appts') x
 where a.id = 'main';
+
+-- 8) ARCHIVO PERMANENTE de cierres (día y mes) y anulaciones
+-- Solo se puede AGREGAR. No existe ninguna regla para modificar ni borrar:
+-- ni el administrador puede borrarlos desde el sistema.
+create table if not exists public.archivo_cierres (
+  id bigint generated always as identity primary key,
+  tipo text not null check (tipo in ('dia','mes','anulacion')),
+  periodo text not null,
+  data jsonb not null,
+  por text,
+  user_id uuid,
+  creado timestamptz not null default now()
+);
+create index if not exists archivo_cierres_idx on public.archivo_cierres (tipo, periodo);
+alter table public.archivo_cierres enable row level security;
+drop policy if exists "archivo: ver" on public.archivo_cierres;
+drop policy if exists "archivo: agregar" on public.archivo_cierres;
+create policy "archivo: ver" on public.archivo_cierres for select to authenticated using (public.is_active());
+create policy "archivo: agregar" on public.archivo_cierres for insert to authenticated with check (public.is_active());
+revoke update, delete, truncate on public.archivo_cierres from anon, authenticated;
+
+-- 9) Copias completas de los datos (historias estéticas, ventas, citas...) en cada cierre
+-- Las puede LEER solo el administrador; las puede AGREGAR cualquier cuenta activa al cerrar el día.
+create table if not exists public.respaldos (
+  id bigint generated always as identity primary key,
+  periodo text not null,
+  data jsonb not null,
+  user_id uuid,
+  creado timestamptz not null default now()
+);
+alter table public.respaldos enable row level security;
+drop policy if exists "respaldos: ver" on public.respaldos;
+drop policy if exists "respaldos: agregar" on public.respaldos;
+create policy "respaldos: ver" on public.respaldos for select to authenticated using (public.is_admin());
+create policy "respaldos: agregar" on public.respaldos for insert to authenticated with check (public.is_active());
+revoke update, delete, truncate on public.respaldos from anon, authenticated;
