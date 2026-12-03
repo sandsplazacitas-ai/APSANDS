@@ -118,3 +118,45 @@ Una sola lista de personal (Usuarios y roles → Personal): cada persona puede s
 
 ## Datos de ejemplo
 Se quitó el botón "Borrar datos de ejemplo". Al importar clientes por primera vez, el sistema borra solo los datos de demostración y deja los clientes importados.
+
+## Flujo de venta por pasos
+Pedido (clienta obligatoria, Registró, Atendió, Vendió) → Cobro (efectivo, QR, tarjeta, factura) → Satisfacción (caritas y comentario) → Próxima cita.
+Toda venta lleva el nombre de la clienta; si no existe, se registra desde Caja ("Registrar clienta nueva"). En Historia estética se puede editar o completar los datos; solo el nombre es obligatorio.
+
+## Inventario con clave
+En Inventario, la administradora puede editar nombre, marca, precio, vencimiento y cantidad, agregar o quitar productos e insumos. Pide la clave de propietaria (la de Compras). Las compras mayores se registran en "Registrar compra mayor" (Compras); las pequeñas del día van en Gastos de caja.
+
+## Fotos
+Cada producto y servicio muestra "+ Foto" / "Cambiar" (solo administradora): se sube desde la misma página.
+
+## Cargar inventario (Excel de la propietaria)
+Inventario → "Cargar mi inventario" (pide la clave de propietaria). Reemplaza productos e insumos por los de la planilla, con cantidad 0. Los precios faltantes quedan en 0 y se completan con "Editar". Las alertas de vencimiento solo avisan de lo que tiene cantidad mayor a 0.
+
+## Protocolos (recetas) por servicio
+Inventario → "Protocolos por servicio (con clave)". Cada servicio puede tener una lista de insumos y cantidades por sesión. Se descuentan solos al cobrar el servicio, al atender una sesión de paquete en Agenda y al "Registrar sesión". Se guardan en `S.rcp` (clave `rcp`).
+
+Insumos por gramos/ml: al editar un insumo se puede poner "Contenido por envase" (ej. 250) y "Se mide en" (g o ml). El stock queda en envases (puede ser 0.94) y el protocolo descuenta g/ml (ej. 5 g por limpieza). Se guarda en INS[i][4] y [5].
+
+## Equipo y comisiones / Cierre imprimible
+Menú "Equipo y comisiones" (solo propietaria): por mes, lo que vendió y atendió cada persona, satisfacción promedio (estrellas de las atenciones) y comisión = % de lo vendido. El % se escribe por persona (se guarda en `S.com`). Botón Imprimir. En "Cierre de caja" hay un botón "Imprimir cierre" con ingresos por método, gastos, arqueo y detalle.
+
+## Estilo y gift card
+Paleta tomada de la foto de agua/palmera (aguamarina #60C9C8, verde palma #437E51), títulos en Urbanist (como el logo), fondo de agua en el login. Servicio nuevo: "Gift card · 6 sesiones de depilación láser" Bs 750 (Láser) con su imagen (public/giftcard.jpg, `DEFPH` en app.js; se puede cambiar desde la página).
+
+## Diseño urbano + lujo
+Menú lateral en carbón con acento aguamarina y dorado, fondo de arena (public/arena.jpg, de la imagen de marca), botones con degradado aguamarina, línea dorada bajo cada título. Las gift cards generan un código (GC-xxxxxx) que aparece en los paquetes de la clienta.
+
+## Logo real, colores con vida y menú inferior en celular
+Logo oficial (public/logo.png y logo-mark.png) en menú y pantallas de ingreso. Menú lateral claro con agua aguamarina. En celular el menú va abajo. El título de la barra superior muestra saludo y fecha.
+
+## Inicio, carrito flotante y app instalable
+Nueva pantalla "Inicio" (saludo, accesos rápidos, metas, citas de hoy, saldos, insumos por acabarse). En celular, Caja muestra una barra flotante "N en el ticket · Bs X · Ver ticket". App instalable (PWA): manifest, íconos PNG, service worker (public/sw.js; no guarda datos de Supabase) y botón "Instalar app".
+
+## Agenda interactiva, línea de tiempo y metas por persona
+Agenda: tocar una cita abre "Mover / Cancelar" (aviso si el espacio está ocupado o la clienta ya tiene otra cita a esa hora); en computadora se arrastra a otro espacio. Leyenda de colores. Historia estética: línea de tiempo y sesiones de paquete en círculos. Equipo: comparación con el mes anterior y meta por persona (S.mp). Atajos: "/" busca, "N" nueva venta.
+
+## Compras: productos e insumos nuevos
+En Compras → Registrar compra → "+ Es nuevo": se crea el producto (marca, precio) o insumo (envase, contenido g/ml) y se suma la cantidad comprada en el mismo paso.
+
+## Modo oscuro y estados vacíos
+Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage "sps-theme"). Estados vacíos con ícono, explicación y botón de acción (`emp()` en app.js); aviso de inventario en cero con botón "Registrar compra mayor".

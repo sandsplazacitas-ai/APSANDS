@@ -6,7 +6,7 @@ import SHELL from "./shell.html.js";
 function Aviso({ titulo, texto, salir }) {
   return (
     <div className="login"><div className="pn">
-      <h1>SANDS PLAZA SPA</h1><p><b>{titulo}</b></p><p>{texto}</p>
+      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p><b>{titulo}</b></p><p>{texto}</p>
       {salir && <button className="btn" style={{ width: "100%" }} onClick={async () => { await supabase.auth.signOut(); location.reload(); }}>Cerrar sesión</button>}
     </div></div>
   );
@@ -26,7 +26,7 @@ function Recuperar({ volver }) {
   }
   return (
     <div className="login"><form className="pn" onSubmit={enviar}>
-      <h1>SANDS PLAZA SPA</h1><p>Recuperar mi contraseña</p>
+      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p>Recuperar mi contraseña</p>
       <div className="fld"><label>Tu correo</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}
       {msg && <div className="help" style={{ marginBottom: 10 }}>{msg}</div>}
@@ -53,7 +53,7 @@ function NuevaClave({ listo }) {
   }
   return (
     <div className="login"><form className="pn" onSubmit={guardar}>
-      <h1>SANDS PLAZA SPA</h1><p>Crea tu contraseña nueva</p>
+      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p>Crea tu contraseña nueva</p>
       <div className="fld"><label>Contraseña nueva</label><input type="password" value={p1} onChange={(e) => setP1(e.target.value)} required /></div>
       <div className="fld"><label>Repítela</label><input type="password" value={p2} onChange={(e) => setP2(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}
@@ -77,7 +77,7 @@ function Login() {
   if (olvide) return <Recuperar volver={() => setOlvide(false)} />;
   return (
     <div className="login"><form className="pn" onSubmit={submit}>
-      <h1>SANDS PLAZA SPA</h1><p>Ingresa con tu cuenta</p>
+      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p>Ingresa con tu cuenta</p>
       <div className="fld"><label>Correo</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
       <div className="fld"><label>Contraseña</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}

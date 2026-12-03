@@ -1,3 +1,17 @@
-{ "name": "Sands Plaza Spa", "short_name": "Sands Plaza", "start_url": "/", "display": "standalone",
-  "background_color": "#F6F5F2", "theme_color": "#00B3A4",
-  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
+{
+  "name": "Sands Plaza Spa · Gestión",
+  "short_name": "Sands Plaza",
+  "description": "Sistema de gestión del centro de estética Sands Plaza Spa",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "es",
+  "background_color": "#E2F7F3",
+  "theme_color": "#00B3A4",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
