@@ -184,3 +184,16 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 ## v21 — Dos equipos a la vez y cierre de sesión
 - Al guardar, el sistema combina los cambios de PC y celular (ventas, clientes, citas, compras, stock sumando/restando lo de cada equipo) en vez de pisar. Si dos equipos guardan al mismo tiempo, reintenta solo.
 - La sesión se cierra sola tras 15 minutos sin tocar la pantalla (y al reabrir si pasó ese tiempo).
+
+## v23
+- Bienvenida animada al abrir; carga más rápida (Excel se carga aparte, archivos fijos en caché).
+- Agenda: lun–vie 9:00–12:30 y 15:00–20:00; sábado 9:00–13:30.
+- Carrito arriba en celular/tablet; pantalla del celular ya no se corta.
+- Cuotas: la fecha se elige con calendario; el cobro de una cuota pide confirmar dos veces.
+- Detalle de cada venta (Caja > Ventas de hoy, Cierre de caja, Anuladas); revertir un cobro con clave.
+- Anuladas: botón Restablecer (con clave).
+- Cierre de caja: elegir fecha, imagen PNG, imprimir, Excel del día; día cerrado = bloqueado (reabrir con clave).
+- Historial > Planilla del mes + Excel del mes (ingresos reales, sin mezclar anulados).
+- Constancia de pagos como imagen (al elegir cuotas y al finalizar el cobro).
+- Limpiar pruebas de hoy (con clave, con vista previa).
+- Sesión se cierra tras 15 minutos sin actividad.

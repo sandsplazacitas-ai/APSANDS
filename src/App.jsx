@@ -139,6 +139,8 @@ export default function App() {
     supabase.from("profiles").select("role,activo,nombre").eq("id", session.user.id).maybeSingle()
       .then(({ data }) => { if (data?.activo) { window.SPS_ROLE = data.role; window.SPS_NAME = data.nombre || session.user.email; } setPerfil(data || null); });
   }, [session?.user?.id]);
+  const listo = !envOk || (session !== undefined && (!session || perfil !== undefined));
+  useEffect(() => { if (listo && window.__splashOff) window.__splashOff(); }, [listo]);
   if (!envOk) return <Aviso titulo="Falta la conexión" texto="Agrega VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en el archivo .env (o en Netlify) y vuelve a publicar." />;
   if (session === undefined) return null;
   if (recovery) return <NuevaClave listo={() => { history.replaceState(null, "", location.pathname); location.reload(); }} />;

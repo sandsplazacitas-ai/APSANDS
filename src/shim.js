@@ -1,10 +1,9 @@
 // Conecta el motor de la interfaz con Supabase: datos en línea, Excel, fotos y usuarios.
-import * as XLSX from "xlsx";
 import { createClient } from "@supabase/supabase-js";
 import { supabase, url, key } from "./supabase";
 
 export function installShim(user) {
-  window.XLSX = XLSX;
+  import("xlsx").then((m) => { window.XLSX = m; }).catch(() => {});
   window.SPS_UID = user?.id;
   window.SPS_NAME = window.SPS_NAME || user?.user_metadata?.nombre || user?.email;
   window.SPS = {
