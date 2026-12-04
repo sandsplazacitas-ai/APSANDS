@@ -91,12 +91,25 @@ export function installShim(user) {
       if (name === "db") {
         return {
           doc: () => ({
+            // Guarda sin pisar lo de otro equipo: si alguien guardó antes, se combinan los cambios y se reintenta
             async set(value) {
               const { data: { user } } = await supabase.auth.getUser();
-              const { error } = await supabase.from("app_state").upsert({
-                id: "main", data: value, updated_at: new Date().toISOString(), updated_by: user?.id,
-              });
-              if (error) throw error;
+              for (let i = 0; i < 6; i++) {
+                const { data: cur, error: e0 } = await supabase.from("app_state").select("data,updated_at").eq("id", "main").maybeSingle();
+                if (e0) throw e0;
+                const val = typeof value === "function" ? value(cur ? cur.data : null) : value;
+                const now = new Date().toISOString();
+                if (!cur) {
+                  const { error } = await supabase.from("app_state").insert({ id: "main", data: val, updated_at: now, updated_by: user?.id });
+                  if (!error) return val;
+                  if (error.code !== "23505") throw error;
+                  continue;
+                }
+                const { data: up, error } = await supabase.from("app_state").update({ data: val, updated_at: now, updated_by: user?.id }).eq("id", "main").eq("updated_at", cur.updated_at).select("id");
+                if (error) throw error;
+                if (up && up.length) return val;
+              }
+              throw new Error("No se pudo guardar por cambios simultáneos");
             },
             onSnapshot(cb, onError) {
               supabase.from("app_state").select("data").eq("id", "main").maybeSingle()

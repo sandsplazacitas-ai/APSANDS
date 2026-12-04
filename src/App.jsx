@@ -92,8 +92,34 @@ function Shell({ user }) {
     installShim(user);
     import("./legacy/app.js");
     document.getElementById("lo")?.addEventListener("click", async () => {
+      try { localStorage.removeItem("sps_act"); } catch (e) {}
       await supabase.auth.signOut(); location.reload();
     });
+    // Cierre automático de sesión por inactividad (15 minutos sin tocar la pantalla)
+    const LIM = 15 * 60 * 1000;
+    const mark = () => { try { localStorage.setItem("sps_act", String(Date.now())); } catch (e) {} };
+    const salir = async () => {
+      try { localStorage.removeItem("sps_act"); } catch (e) {}
+      await supabase.auth.signOut(); location.reload();
+    };
+    const chk = () => {
+      let t = 0;
+      try { t = +localStorage.getItem("sps_act") || 0; } catch (e) {}
+      if (t && Date.now() - t > LIM) salir();
+    };
+    {
+      let t = 0;
+      try { t = +localStorage.getItem("sps_act") || 0; } catch (e) {}
+      const ini = user?.last_sign_in_at ? Date.parse(user.last_sign_in_at) : 0;
+      if (Date.now() - Math.max(t, ini) > LIM) { salir(); return; }
+    }
+    mark();
+    let th = 0;
+    const act = () => { const n = Date.now(); if (n - th > 5000) { th = n; mark(); } };
+    ["click", "keydown", "touchstart", "scroll", "mousemove"].forEach((e) => window.addEventListener(e, act, { passive: true }));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) chk(); });
+    const iv = setInterval(chk, 30000);
+    return () => clearInterval(iv);
   }, []);
   return <div style={{ height: "100%" }} dangerouslySetInnerHTML={{ __html: SHELL }} />;
 }

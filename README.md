@@ -167,3 +167,20 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 - **Anular cobro** (Cierre de caja, solo propietaria, con clave y motivo): devuelve stock, insumos y cupón, reabre la caja si era de hoy y deja registro en "Anuladas".
 - La barra superior muestra el nombre de quien inició sesión y su rol.
 - **Importante:** volver a ejecutar `supabase/1_schema.sql` en Supabase (crea las dos tablas nuevas).
+
+
+## Catálogo nuevo, inventario, cuotas y atenciones (v19)
+- Servicios: reemplazados por la planilla nueva (Facial / Corporal / Varios). Se conservan Consulta y la Gift card. Precios y nombres se editan desde Inventario > "Servicios: precios y nombres" (clave de propietaria).
+- Inventario: edición rápida en tabla (solo propietaria), conteo físico separado del sistema (cualquier persona), "Igualar sistema al físico", y "Cargar mi inventario" ya no borra nada.
+- Clientas: no se repiten carnet, teléfono ni nombre; "Duplicada: unir o eliminar" solo propietaria.
+- Cobro: observaciones, pago en 2 a 4 cuotas dentro de 30 días con fechas editables; con cuota atrasada no se puede agendar; descuentos en % piden código (la propietaria no).
+- Pantalla Atenciones: servicios hechos sin pasar por caja; suman en Equipo y comisiones.
+- Mensaje de gracias al terminar la venta (editable en "Mensajes de la campanita").
+
+## v20 — Catálogo de productos y descuentos
+- Inventario > "Cargar catálogo de productos": reemplaza los productos por tus 115 (precio, vencimiento y cantidad).
+- Códigos de descuento nuevos: CUMPLE25 (25%), MIL20 (>Bs 1.000: 20%), DOSMIL30 (>Bs 2.000: 30%), CUATROMIL40 (>Bs 4.000: 40%).
+
+## v21 — Dos equipos a la vez y cierre de sesión
+- Al guardar, el sistema combina los cambios de PC y celular (ventas, clientes, citas, compras, stock sumando/restando lo de cada equipo) en vez de pisar. Si dos equipos guardan al mismo tiempo, reintenta solo.
+- La sesión se cierra sola tras 15 minutos sin tocar la pantalla (y al reabrir si pasó ese tiempo).
