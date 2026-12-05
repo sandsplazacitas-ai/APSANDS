@@ -197,3 +197,13 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 - Constancia de pagos como imagen (al elegir cuotas y al finalizar el cobro).
 - Limpiar pruebas de hoy (con clave, con vista previa).
 - Sesión se cierra tras 15 minutos sin actividad.
+
+## v24 — Usuario del personal
+- Roles Operario y Vendedor: solo Inicio, Caja, Agenda, Atenciones y Clientas. Sin cierre, inventario, compras ni reportes.
+- Para el personal, las metas muestran solo porcentaje y se ocultan montos de ventas y saldos en Inicio.
+
+## v25 — Dos usuarios compartidos y limpieza de ejemplos
+- Rol **Vendedor** = usuario de Caja: Inicio, Caja, Agenda, Atenciones, Clientas, Inventario (solo ver y contar), Gastos de caja y Cierre de caja. Sin metas, rendimiento, compras de propietaria ni usuarios.
+- Rol **Operario** = usuario del personal: Inicio (metas en porcentaje), Caja (solo precios, sin cobrar), Agenda, Atenciones y Clientas.
+- Se borran solos los datos de ejemplo (ventas, citas y 3 clientas demo) que se repetían cada día.
+- La pestaña del navegador muestra el número de versión.
