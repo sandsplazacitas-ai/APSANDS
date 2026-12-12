@@ -24,6 +24,7 @@
   </div>
   <script>
   (function(){var e=document.getElementById("sp-e"),m=document.getElementById("sp-m"),E=["🌸","🌿","✨","💆‍♀️","🌺","💛"],M=["Preparando todo para ti…","Cada clienta, un cuidado especial 💛","Respira hondo, ya casi…","Un día hermoso para brillar ✨","Gracias por ser parte de Sands Plaza"],i=0;
+  var n=new Date(),xm=n.getMonth()==11&&n.getDate()<=30,ny=(n.getMonth()==11&&n.getDate()==31)||(n.getMonth()==0&&n.getDate()<=15);if(xm){e.innerHTML='<img src="/logo-nav.png" alt="" style="width:190px;height:auto">';E=["🎄","🎁","⭐","❄️","🎅","💛"];M=["Preparando todo para ti…","¡Feliz Navidad! 🎄","Que tengas un día hermoso ✨","Gracias por ser parte de Sands Plaza","Cada clienta, un cuidado especial 💛"];m.textContent="¡Feliz Navidad! Preparando todo…";}else if(ny){e.textContent="🎆";E=["🎆","🥂","✨","🎉","💛"];m.textContent="¡Bienvenido "+(n.getMonth()==0?n.getFullYear():n.getFullYear()+1)+"! Preparando todo…"}
   e.onclick=function(){i++;e.textContent=E[i%E.length];m.textContent=M[i%M.length];e.style.transform="scale(1.3)";setTimeout(function(){e.style.transform=""},200)};
   window.__splashOff=function(){var s=document.getElementById("splash");if(!s)return;s.style.opacity="0";setTimeout(function(){s.remove()},420)};
   setTimeout(function(){window.__splashOff&&window.__splashOff()},15000);})();

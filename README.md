@@ -207,3 +207,14 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 - Rol **Operario** = usuario del personal: Inicio (metas en porcentaje), Caja (solo precios, sin cobrar), Agenda, Atenciones y Clientas.
 - Se borran solos los datos de ejemplo (ventas, citas y 3 clientas demo) que se repetían cada día.
 - La pestaña del navegador muestra el número de versión.
+
+## v26 — cobro seguro, cobro dividido, saldos, planilla de ingresos, duplicados y comisiones
+- **Cobro sin duplicados**: el botón de cobrar pide una segunda confirmación ("Toca otra vez: ya recibí Bs X"), se bloquea unos segundos al registrar, no registra con el ticket vacío, detecta una venta idéntica de los últimos 2 minutos y al abrir la app elimina ventas con el mismo identificador.
+- **Cobro dividido**: se puede pagar con dos medios (ej. QR + efectivo) y el campo "Monto que paga ahora" deja el resto como saldo por cobrar. Cada parte cuenta en su medio.
+- **Saldos por cobrar**: cobrar la cuota, un monto parcial, el pago total, o **Eliminar deuda** (con clave): baja el total de la venta solo por lo que faltaba; lo ya pagado no cambia; queda registrado quién y cuándo.
+- **Planilla de ingresos** (Caja → "Ingresos de hoy", tarjeta "Vendido hoy" de Inicio o Cierre de caja): todos los cobros por día o por mes, con totales por medio y Excel del mes.
+- **Clientas duplicadas** (menú): agrupa por nombre, carnet o teléfono; unir o eliminar con clave. También lista cobros repetidos para anularlos.
+- **Equipo y comisiones**: comisión solo para quien vendió, sobre lo cobrado dentro del mes; porcentajes elegibles (3,5 / 4 / 4,5 y otros) para servicios y productos por persona; "Historial y ajustes" por persona con opción de quitar filas; "Qué servicios comisionan" (por defecto no comisionan limpiezas, consultas, masajes, depilación y sesiones sueltas de IPL; paquetes solo si se pagaron completos en el mes).
+- Se quitó el botón "Limpiar pruebas de hoy".
+- **Temporadas**: Navidad (rojo y verde, guirnalda y nieve suave) del 1 al 30 de diciembre; "¡Feliz 2027!" el 31/12 y "¡Bienvenido 2027!" del 1 al 15 de enero, con dorado y azul noche. Cambia sola según la fecha. Respeta el modo oscuro y "reducir movimiento".
+- **Piel nueva**: tarjetas grandes y redondeadas, botones tipo píldora, letras más grandes y con más contraste, franja principal oscura con botones grandes, menú inferior flotante en celular. Navidad en verde y rojo con el logo navideño (sin fondo blanco: `public/logo-nav.png` y `logo-nav-oro.png`), también en la pantalla de bienvenida y el ingreso.

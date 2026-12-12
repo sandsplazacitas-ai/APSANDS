@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { supabase, envOk } from "./supabase";
 import { installShim } from "./shim";
 import SHELL from "./shell.html.js";
+const _d=new Date(),LOGO=(_d.getMonth()==11&&_d.getDate()<=30)?"/logo-nav.png":"/logo.png";
 
 function Aviso({ titulo, texto, salir }) {
   return (
     <div className="login"><div className="pn">
-      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p><b>{titulo}</b></p><p>{texto}</p>
+      <img className="lglogo" src={LOGO} alt="Sands Plaza Spa" /><p><b>{titulo}</b></p><p>{texto}</p>
       {salir && <button className="btn" style={{ width: "100%" }} onClick={async () => { await supabase.auth.signOut(); location.reload(); }}>Cerrar sesión</button>}
     </div></div>
   );
@@ -26,7 +27,7 @@ function Recuperar({ volver }) {
   }
   return (
     <div className="login"><form className="pn" onSubmit={enviar}>
-      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p>Recuperar mi contraseña</p>
+      <img className="lglogo" src={LOGO} alt="Sands Plaza Spa" /><p>Recuperar mi contraseña</p>
       <div className="fld"><label>Tu correo</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}
       {msg && <div className="help" style={{ marginBottom: 10 }}>{msg}</div>}
@@ -53,7 +54,7 @@ function NuevaClave({ listo }) {
   }
   return (
     <div className="login"><form className="pn" onSubmit={guardar}>
-      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p>Crea tu contraseña nueva</p>
+      <img className="lglogo" src={LOGO} alt="Sands Plaza Spa" /><p>Crea tu contraseña nueva</p>
       <div className="fld"><label>Contraseña nueva</label><input type="password" value={p1} onChange={(e) => setP1(e.target.value)} required /></div>
       <div className="fld"><label>Repítela</label><input type="password" value={p2} onChange={(e) => setP2(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}
@@ -77,7 +78,7 @@ function Login() {
   if (olvide) return <Recuperar volver={() => setOlvide(false)} />;
   return (
     <div className="login"><form className="pn" onSubmit={submit}>
-      <img className="lglogo" src="/logo.png" alt="Sands Plaza Spa" /><p>Ingresa con tu cuenta</p>
+      <img className="lglogo" src={LOGO} alt="Sands Plaza Spa" /><p>Ingresa con tu cuenta</p>
       <div className="fld"><label>Correo</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
       <div className="fld"><label>Contraseña</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       {error && <div className="err">{error}</div>}
