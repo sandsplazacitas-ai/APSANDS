@@ -229,3 +229,6 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 - Camillas: tablero de 4 cuadrantes con horas ocupadas.
 - Gastos de caja: 3 tarjetas con detalle. Inventario: botones agrupados.
 - Historial de cierres: "Descargar respaldo completo".
+- v27b: gastos duplicados (doble toque) y gastos quitados que reaparecían al sincronizar.
+- v27c: cobros anulados ya no reaparecen desde un equipo con copia vieja.
+- v27d: marcar 'Ya vi el pago' en Saldos ya no vuelve a Inicio ni pone Bs 0.
