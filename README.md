@@ -232,3 +232,12 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 - v27b: gastos duplicados (doble toque) y gastos quitados que reaparecían al sincronizar.
 - v27c: cobros anulados ya no reaparecen desde un equipo con copia vieja.
 - v27d: marcar 'Ya vi el pago' en Saldos ya no vuelve a Inicio ni pone Bs 0.
+
+## v28 — Agenda y camillas en una sola pantalla
+- Agenda, Camillas y Atenciones juntas (pestañas dentro de 'Agenda y camillas'); debajo de la agenda va el orden de citas por camilla.
+- Cita editable (servicio, fecha, camilla, hora, quién atiende, motivo), 'No vino', 'Canceló', 'Llegó'; todo queda en el kardex ('Citas y asistencia').
+- Al cobrar una cita se puede cambiar el servicio.
+- Campo 'Motivo de la consulta' al agendar.
+- Citas canceladas no reaparecen entre equipos; se eliminan duplicados exactos.
+- v28b: buscador por nombre en Planilla de ingresos (todas las fechas).
+- v28c: editar medio de cobros/saldos y editar o eliminar anticipos de reserva (con clave).
