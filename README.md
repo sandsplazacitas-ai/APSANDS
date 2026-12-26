@@ -241,3 +241,7 @@ Botón luna/sol en la barra superior (se recuerda por equipo, clave localStorage
 - Citas canceladas no reaparecen entre equipos; se eliminan duplicados exactos.
 - v28b: buscador por nombre en Planilla de ingresos (todas las fechas).
 - v28c: editar medio de cobros/saldos y editar o eliminar anticipos de reserva (con clave).
+- v29: Apertura de caja del día (efectivo inicial) que se suma al efectivo esperado del cierre.
+- v29b: 'Actualizar este cierre con las correcciones' en cierres de días anteriores (con clave).
+- v29c: corregir montos/servicios de una venta (con clave), en cualquier día.
+- v30: Historia estética: '+ Registrar atención' (servicio, fecha, observación); citas pagadas copian el motivo al kardex.
